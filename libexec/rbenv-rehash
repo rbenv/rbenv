@@ -151,12 +151,14 @@ install_registered_shims() {
 # in the directory but has not been registered as a shim should be
 # removed.
 remove_stale_shims() {
-  local shim
-  local known_shims=" ${registered_shims[*]} "
+  local shim registered
   for shim in "$SHIM_PATH"/*; do
-    if [[ "$known_shims" != *" ${shim##*/} "* ]]; then
-      rm -f "$shim"
-    fi
+    for registered in "${registered_shims[@]}"; do
+      if [[ ${shim##*/} == "$registered" ]]; then
+        continue 2
+      fi
+    done
+    rm -f "$shim"
   done
 }
 
@@ -166,8 +168,8 @@ shopt -s nullglob
 # executables.
 create_prototype_shim
 remove_outdated_shims
-# shellcheck disable=SC2207
-registered_shims=( $(list_executable_names | sort -u) )
+shim_names="$(list_executable_names | sort -u)"
+IFS=$'\n' read -d '' -r -a registered_shims <<<"$shim_names" || true
 
 # Allow plugins to register shims.
 IFS=$'\n' read -d '' -r -a scripts <<<"$(rbenv-hooks rehash)" || true

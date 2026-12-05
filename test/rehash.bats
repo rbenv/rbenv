@@ -54,6 +54,20 @@ ruby
 OUT
 }
 
+@test "preserves shim names containing spaces" {
+  create_executable "2.0" "ruby helper"
+  run rbenv-rehash
+  assert_success ""
+  assert [ -e "$RBENV_ROOT/shims/ruby helper" ]
+  assert [ ! -e "$RBENV_ROOT/shims/helper" ]
+
+  cp "$RBENV_ROOT/shims/ruby helper" "$RBENV_ROOT/shims/helper"
+  run rbenv-rehash
+  assert_success ""
+  assert [ -e "$RBENV_ROOT/shims/ruby helper" ]
+  assert [ ! -e "$RBENV_ROOT/shims/helper" ]
+}
+
 @test "removes outdated shims" {
   mkdir -p "${RBENV_ROOT}/shims"
   touch "${RBENV_ROOT}/shims/oldshim1"
