@@ -192,13 +192,13 @@ EOS
 ksh | ksh93 | mksh )
   cat <<EOS
 function rbenv {
-  typeset command
+  typeset command output
 EOS
   ;;
 * )
   cat <<EOS
 rbenv() {
-  local command
+  local command output
 EOS
   ;;
 esac
@@ -213,7 +213,8 @@ cat <<EOS
 
   case "\$command" in
   ${commands[*]})
-    eval "\$(rbenv "sh-\$command" "\$@")";;
+    output="\$(rbenv "sh-\$command" "\$@")" || return \$?
+    eval "\$output";;
   *)
     command rbenv "\$command" "\$@";;
   esac
