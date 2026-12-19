@@ -57,8 +57,10 @@ if [ -n "$bare" ]; then
 fi
 
 sort_versions() {
-  sed 'h; s/[+-]/./g; s/.p\([[:digit:]]\)/.z.\1/; s/$/.z/; G; s/\n/ /' | \
-    LC_ALL=C sort -t. -k 1,1 -k 2,2n -k 3,3n -k 4,4n -k 5,5n | awk '{print $2}'
+  local tab=$'\t'
+  sed -e 'h; s/[+-]/./g; s/.p\([[:digit:]]\)/.z.\1/; s/$/.z/' \
+      -e "s/${tab}/ /g; G; s/\\n/${tab}/" |
+    LC_ALL=C sort -t. -k 1,1 -k 2,2n -k 3,3n -k 4,4n -k 5,5n | cut -f2-
 }
 
 versions="$(
@@ -74,7 +76,7 @@ if [ -z "$versions" ]; then
 fi
 
 current_version="$(rbenv-version-name || true)"
-while read -r version; do
+while IFS= read -r version; do
   if [ "$version" == "$current_version" ]; then
     echo "* $(rbenv-version 2>/dev/null)"
   else
