@@ -87,6 +87,19 @@ OUT
 OUT
 }
 
+@test "formatted versions preserve whitespace in a version name" {
+  stub_system_ruby
+  local label=$'3.4 local\tbuild '
+  create_version "$label"
+
+  RBENV_VERSION="$label" run rbenv-versions
+  assert_success
+  assert_output <<OUT
+  system
+* $label (set by RBENV_VERSION environment variable)
+OUT
+}
+
 @test "bare doesn't indicate current version" {
   create_version "1.9.3"
   create_version "2.0.0"
