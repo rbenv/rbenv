@@ -54,6 +54,17 @@ ruby
 OUT
 }
 
+@test "preserves spaces in executable names" {
+  create_executable "3.3.0" "ruby helper"
+
+  run rbenv-rehash
+  assert_success ""
+
+  assert [ -x "${RBENV_ROOT}/shims/ruby helper" ]
+  assert [ ! -e "${RBENV_ROOT}/shims/ruby" ]
+  assert [ ! -e "${RBENV_ROOT}/shims/helper" ]
+}
+
 @test "removes outdated shims" {
   mkdir -p "${RBENV_ROOT}/shims"
   touch "${RBENV_ROOT}/shims/oldshim1"
