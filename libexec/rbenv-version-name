@@ -24,10 +24,43 @@ version_exists() {
   [ -d "${RBENV_ROOT}/versions/${version}" ]
 }
 
+sort_versions() {
+  sed 'h; s/[+-]/./g; s/.p\([[:digit:]]\)/.z.\1/; s/$/.z/; G; s/\n/ /' | \
+    LC_ALL=C sort -t. -k 1,1 -k 2,2n -k 3,3n -k 4,4n -k 5,5n | awk '{print $2}'
+}
+
+resolve_prefix_version() {
+  local requested="$1"
+  local prefix
+  case "$requested" in
+    *.x) prefix="${requested%.x}" ;;
+    *.*) prefix="$requested" ;;
+    *) return 1 ;;
+  esac
+  local found=""
+  local path base
+  shopt -s nullglob
+  for path in "${RBENV_ROOT}/versions/${prefix}".*; do
+    [ -d "$path" ] || continue
+    base="${path##*/}"
+    case "$base" in
+      *.alpha*|*.beta*|*.rc*|*.pre*|*.dev*|*-alpha*|*-beta*|*-rc*|*-pre*|*-dev*) continue ;;
+    esac
+    found="${found}${base}"$'\n'
+  done
+  shopt -u nullglob
+  [ -n "$found" ] || return 1
+  printf '%s' "$found" | sort_versions | tail -n 1
+}
+
 if version_exists "$RBENV_VERSION"; then
   echo "$RBENV_VERSION"
 elif version_exists "${RBENV_VERSION#ruby-}"; then
   echo "${RBENV_VERSION#ruby-}"
+elif resolved="$(resolve_prefix_version "$RBENV_VERSION")" && version_exists "$resolved"; then
+  echo "$resolved"
+elif resolved="$(resolve_prefix_version "${RBENV_VERSION#ruby-}")" && version_exists "$resolved"; then
+  echo "$resolved"
 else
   echo "rbenv: version \`$RBENV_VERSION' is not installed (set by $(rbenv-version-origin))" >&2
   exit 1

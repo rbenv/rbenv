@@ -80,3 +80,20 @@ SH
   assert_success
   assert_output "1.8.7"
 }
+
+@test "resolves major.minor prefix to latest installed version" {
+  create_version "4.0.2"
+  create_version "4.0.10"
+  create_version "4.0.0.rc1"
+  create_version "4.1.0"
+  RBENV_VERSION=4.0 run rbenv-version-name
+  assert_success "4.0.10"
+  RBENV_VERSION=4.0.x run rbenv-version-name
+  assert_success "4.0.10"
+}
+
+@test "prefix does not select prerelease when no stable exists" {
+  create_version "4.0.0.rc1"
+  RBENV_VERSION=4.0 run rbenv-version-name
+  assert_failure
+}
