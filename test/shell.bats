@@ -66,6 +66,7 @@ OUT
   assert_failure
   assert_output <<SH
 rbenv: version \`1.2.3' not installed
+rbenv: try installing it with \`rbenv install 1.2.3'
 false
 SH
 }
