@@ -156,6 +156,16 @@ OUT
   assert_line '  case "$command" in'
 }
 
+@test "outputs valid shell syntax when rbenv-commands prints nothing" {
+  mkdir -p "${RBENV_TEST_DIR}/bin"
+  printf '#!/bin/sh\n' > "${RBENV_TEST_DIR}/bin/rbenv-commands"
+  chmod +x "${RBENV_TEST_DIR}/bin/rbenv-commands"
+
+  run rbenv-init - bash
+  assert_success
+  assert_line '  /)'
+}
+
 @test "outputs fish-specific syntax (fish)" {
   run rbenv-init - fish
   assert_success
