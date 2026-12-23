@@ -13,7 +13,10 @@ load test_helper
 
 @test "prefix for invalid version" {
   RBENV_VERSION="1.2.3" run rbenv-prefix
-  assert_failure "rbenv: version \`1.2.3' not installed"
+  assert_failure <<EOF
+rbenv: version \`1.2.3' not installed
+rbenv: try installing it with \`rbenv install 1.2.3'
+EOF
 }
 
 @test "prefix for system" {
