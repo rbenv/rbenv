@@ -16,6 +16,13 @@ load test_helper
   assert_failure "rbenv: version \`1.2.3' not installed"
 }
 
+@test "prefix for major.minor version" {
+  mkdir -p "${RBENV_ROOT}/versions/4.0.2"
+  mkdir -p "${RBENV_ROOT}/versions/4.0.10"
+  RBENV_VERSION="4.0" run rbenv-prefix
+  assert_success "${RBENV_ROOT}/versions/4.0.10"
+}
+
 @test "prefix for system" {
   mkdir -p "${RBENV_TEST_DIR}/bin"
   touch "${RBENV_TEST_DIR}/bin/ruby"
